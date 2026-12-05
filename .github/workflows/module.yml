@@ -1,0 +1,55 @@
+name: Spatial module verification
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: spatial-module
+  cancel-in-progress: false
+
+jobs:
+  web:
+    if: github.repository == 'mumaotech/spatial' && github.event.repository.private == false && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Audit public source and run Web tests
+        run: |
+          python3 scripts/check-public-tree.py
+          node --version
+          node --check examples/geometry.mjs
+          node --test web/spatial.test.mjs
+
+  ios:
+    if: github.repository == 'mumaotech/spatial' && github.event.repository.private == false && github.ref_name == github.event.repository.default_branch
+    runs-on: xcode-27
+    timeout-minutes: 12
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify exact Xcode and SDK
+        run: |
+          xcodebuild -version
+          test "$(xcodebuild -version | head -n 1)" = "Xcode 27.1"
+          test "$(xcrun --sdk iphonesimulator --show-sdk-version)" = "27.1"
+      - name: Build unsigned iOS Simulator library
+        run: |
+          sdk="$(xcrun --sdk iphonesimulator --show-sdk-path)"
+          out="$(mktemp -d)"
+          xcrun --sdk iphonesimulator swiftc -sdk "$sdk" -target arm64-apple-ios15.0-simulator \
+            -parse-as-library -module-name SpatialCore -emit-module -emit-library -static \
+            -emit-module-path "$out/SpatialCore.swiftmodule" -o "$out/libSpatialCore.a" \
+            Sources/SpatialCore/Projection.swift Sources/SpatialCore/HingeReader.swift
+          test -s "$out/SpatialCore.swiftmodule"
+          test -s "$out/libSpatialCore.a"
+          xcrun ar -t "$out/libSpatialCore.a"
+      - name: Test the Swift projection and stereo core
+        run: swift test

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spatial geometry lab</title>
+<style>
+  * { box-sizing: border-box }
+  body { background: #101821; color: #e5edf3; font: 16px/1.5 system-ui, sans-serif; margin: 0 auto;
+    max-width: 52rem; padding: 1.5rem }
+  h1 { margin: 0 0 1rem; font-size: 1.5rem }
+  form { display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem }
+  label { display: flex; align-items: center; gap: .45rem }
+  button, select, input { font: inherit }
+  canvas { display: block; width: 100%; height: auto; background: #05080f; border: 1px solid #617881 }
+  p { color: #bfcdd6; max-width: 44rem }
+</style>
+<main>
+  <h1>Spatial geometry lab</h1>
+  <form>
+    <label>View <select id="mode">
+      <option value="fold">Folded display</option>
+      <option value="parallel">Parallel stereo</option>
+      <option value="cross">Cross-eye stereo</option>
+      <option value="red-cyan">Red/cyan glasses</option>
+      <option value="red-blue">Red/blue glasses</option>
+    </select></label>
+    <label id="angle-field">Fold angle <input id="angle" type="range" min="75" max="178" value="110"></label>
+    <label id="separation-field">Separation
+      <input id="separation" type="range" min="0" max=".26" step=".01" value=".12"></label>
+  </form>
+  <canvas width="760" height="540" aria-label="Projected wireframe cube, sphere and grid"></canvas>
+  <p id="guide"></p>
+</main>
+<script type="module" src="./geometry.mjs"></script>
+</html>
